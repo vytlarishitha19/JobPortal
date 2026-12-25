@@ -1,0 +1,151 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #333;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  background: #142850;
+  color: white;
+}
+
+.navbar h2 {
+  color: #00b4d8;
+}
+
+.navbar nav {
+  display: flex;
+  gap: 25px;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: white;
+}
+
+.navbar a:hover {
+  color: #00b4d8;
+}
+
+.hero-section {
+  text-align: center;
+  padding: 70px 20px;
+  background: linear-gradient(135deg, #142850, #27496d);
+  color: white;
+}
+
+.hero-section h1 {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.hero-section p {
+  margin-bottom: 30px;
+}
+
+.search-form {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.search-form input {
+  width: 260px;
+  padding: 14px;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+button {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #00b4d8;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:hover {
+  background: #0096c7;
+}
+
+.jobs-section {
+  padding: 50px 8%;
+}
+
+.jobs-section h2 {
+  margin-bottom: 25px;
+  color: #142850;
+}
+
+.job-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.job-card {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.job-card h3 {
+  color: #142850;
+  margin-bottom: 10px;
+}
+
+.job-card h4 {
+  color: #00b4d8;
+  margin-bottom: 15px;
+}
+
+.job-card p {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.job-card button {
+  margin-top: 10px;
+}
+
+.error {
+  color: red;
+  margin-bottom: 20px;
+}
+
+footer {
+  background: #142850;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .hero-section h1 {
+    font-size: 30px;
+  }
+
+  .search-form input {
+    width: 100%;
+  }
+}
