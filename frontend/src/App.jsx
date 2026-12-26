@@ -43,7 +43,7 @@ function App() {
   const [applicationError, setApplicationError] = useState("");
   const [updatingApplication, setUpdatingApplication] = useState(null);
 
-  // Fetch jobs
+  // Fetch Jobs
   const fetchJobs = async () => {
     try {
       setLoading(true);
@@ -66,7 +66,7 @@ function App() {
     fetchJobs();
   }, []);
 
-  // Fetch applications
+  // Fetch Applications
   const fetchApplications = async () => {
     if (!token || !user) return;
 
@@ -99,13 +99,13 @@ function App() {
     }
   }, [token, user]);
 
-  // Search jobs
+  // Search Jobs
   const handleSearch = (e) => {
     e.preventDefault();
     fetchJobs();
   };
 
-  // Login and registration
+  // Login and Registration
   const handleAuth = async (e) => {
     e.preventDefault();
 
@@ -157,9 +157,9 @@ function App() {
     } catch (err) {
       alert(
         err.response?.data?.error ||
-        err.response?.data?.message ||
-        err.message ||
-        "Authentication failed."
+          err.response?.data?.message ||
+          err.message ||
+          "Authentication failed."
       );
     }
   };
@@ -172,12 +172,13 @@ function App() {
     setToken("");
     setUser(null);
     setShowJobForm(false);
+    setShowAuth(false);
     setApplications([]);
 
     alert("Logged out successfully.");
   };
 
-  // Add job
+  // Add Job
   const handleAddJob = async (e) => {
     e.preventDefault();
 
@@ -205,12 +206,12 @@ function App() {
     } catch (err) {
       alert(
         err.response?.data?.error ||
-        "Unable to add job. Please check your employer account."
+          "Unable to add job. Please check your employer account."
       );
     }
   };
 
-  // Apply for job
+  // Apply for Job
   const handleApply = async (jobId) => {
     if (!token) {
       alert("Please login before applying for a job.");
@@ -250,16 +251,17 @@ function App() {
       );
 
       alert(response.data.message || "Application submitted successfully!");
+
       fetchApplications();
     } catch (err) {
       alert(
         err.response?.data?.error ||
-        "Unable to submit your application."
+          "Unable to submit your application."
       );
     }
   };
 
-  // Update application status
+  // Update Application Status
   const handleStatusUpdate = async (applicationId, status) => {
     try {
       setUpdatingApplication(applicationId);
@@ -280,7 +282,7 @@ function App() {
     } catch (err) {
       alert(
         err.response?.data?.error ||
-        "Unable to update application status."
+          "Unable to update application status."
       );
     } finally {
       setUpdatingApplication(null);
@@ -290,71 +292,232 @@ function App() {
   return (
     <div className="jobportal">
 
-      {/* Navigation */}
-      <header className="navbar">
-        <h2>JobPortal</h2>
+      {/* HOME PAGE - Hidden while Login or Job Form is open */}
+      {!showAuth && !showJobForm && (
+        <>
+          {/* Navigation */}
+          <header className="navbar">
+            <h2>JobPortal</h2>
 
-        <nav>
-          <a href="/">Home</a>
-          <a href="#jobs">Jobs</a>
-
-          {user?.role === "employer" && (
-            <a href="#employer-dashboard">Applications</a>
-          )}
-
-          <a href="#about">About</a>
-
-          {token ? (
-            <>
-              <span>Welcome, {user?.name || user?.email}</span>
+            <nav>
+              <a href="/">Home</a>
+              <a href="#jobs">Jobs</a>
 
               {user?.role === "employer" && (
-                <button onClick={() => setShowJobForm(!showJobForm)}>
-                  Post a Job
-                </button>
+                <a href="#employer-dashboard">Applications</a>
               )}
 
-              <button onClick={handleLogout}>Logout</button>
-            </>
-          ) : (
-            <button
-              onClick={() => {
-                setIsLogin(true);
-                setShowAuth(true);
-              }}
-            >
-              Login / Register
-            </button>
+              <a href="#about">About</a>
+
+              {token ? (
+                <>
+                  <span>Welcome, {user?.name || user?.email}</span>
+
+                  {user?.role === "employer" && (
+                    <button onClick={() => setShowJobForm(true)}>
+                      Post a Job
+                    </button>
+                  )}
+
+                  <button onClick={handleLogout}>Logout</button>
+                </>
+              ) : (
+                <button
+                  onClick={() => {
+                    setIsLogin(true);
+                    setShowAuth(true);
+                  }}
+                >
+                  Login / Register
+                </button>
+              )}
+            </nav>
+          </header>
+
+          {/* Hero Section */}
+          <section className="hero-section">
+            <h1>Find Your Dream Job</h1>
+
+            <p>Discover opportunities and build your future.</p>
+
+            <form className="search-form" onSubmit={handleSearch}>
+              <input
+                type="text"
+                placeholder="Job title or keyword"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+
+              <input
+                type="text"
+                placeholder="Location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+
+              <button type="submit">Search Jobs</button>
+            </form>
+          </section>
+
+          {/* Employer Dashboard */}
+          {user?.role === "employer" && token && (
+            <section id="employer-dashboard" className="jobs-section">
+              <h2>Employer Dashboard - Applications</h2>
+
+              <button
+                onClick={fetchApplications}
+                disabled={applicationLoading}
+              >
+                {applicationLoading ? "Refreshing..." : "Refresh Applications"}
+              </button>
+
+              {applicationError && (
+                <p className="error">{applicationError}</p>
+              )}
+
+              {applicationLoading && <p>Loading applications...</p>}
+
+              {!applicationLoading &&
+                !applicationError &&
+                applications.length === 0 && (
+                  <p>No applications received yet.</p>
+                )}
+
+              <div className="job-list">
+                {applications.map((application) => (
+                  <div className="job-card" key={application.id}>
+                    <h3>{application.title}</h3>
+                    <h4>{application.company}</h4>
+
+                    <p>
+                      <strong>Applicant:</strong>{" "}
+                      {application.applicant_name}
+                    </p>
+
+                    <p>
+                      <strong>Email:</strong>{" "}
+                      {application.applicant_email}
+                    </p>
+
+                    <p>
+                      <strong>Application Date:</strong>{" "}
+                      {application.applied_at
+                        ? new Date(application.applied_at).toLocaleDateString()
+                        : "Not available"}
+                    </p>
+
+                    <p><strong>Resume Details:</strong></p>
+                    <p>{application.resume || "No resume details provided."}</p>
+
+                    <p>
+                      <strong>Current Status:</strong>{" "}
+                      {application.status}
+                    </p>
+
+                    <label>
+                      <strong>Update Application Status:</strong>
+                    </label>
+
+                    <select
+                      value={application.status}
+                      disabled={updatingApplication === application.id}
+                      onChange={(e) =>
+                        handleStatusUpdate(application.id, e.target.value)
+                      }
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="Reviewed">Reviewed</option>
+                      <option value="Shortlisted">Shortlisted</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Accepted">Accepted</option>
+                    </select>
+
+                    {updatingApplication === application.id && (
+                      <p>Updating status...</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
-        </nav>
-      </header>
 
-      {/* Hero Section */}
-      <section className="hero-section">
-        <h1>Find Your Dream Job</h1>
+          {/* Job Seeker Applications */}
+          {user?.role === "jobseeker" && token && (
+            <section className="jobs-section">
+              <h2>My Applications</h2>
 
-        <p>Discover opportunities and build your future.</p>
+              <button onClick={fetchApplications}>
+                Refresh My Applications
+              </button>
 
-        <form className="search-form" onSubmit={handleSearch}>
-          <input
-            type="text"
-            placeholder="Job title or keyword"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+              {applicationLoading && <p>Loading your applications...</p>}
 
-          <input
-            type="text"
-            placeholder="Location"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
+              {!applicationLoading && applications.length === 0 && (
+                <p>You have not applied for any jobs yet.</p>
+              )}
 
-          <button type="submit">Search Jobs</button>
-        </form>
-      </section>
+              <div className="job-list">
+                {applications.map((application) => (
+                  <div className="job-card" key={application.id}>
+                    <h3>{application.title}</h3>
+                    <h4>{application.company}</h4>
 
-      {/* Login and Registration */}
+                    <p>
+                      <strong>Status:</strong> {application.status}
+                    </p>
+
+                    <p>
+                      <strong>Applied On:</strong>{" "}
+                      {application.applied_at
+                        ? new Date(application.applied_at).toLocaleDateString()
+                        : "Not available"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Job Listings */}
+          <section id="jobs" className="jobs-section">
+            <h2>Latest Job Openings</h2>
+
+            {loading && <p>Loading jobs...</p>}
+            {error && <p className="error">{error}</p>}
+
+            {!loading && !error && jobs.length === 0 && (
+              <p>No jobs found. Please try another search.</p>
+            )}
+
+            <div className="job-list">
+              {jobs.map((job) => (
+                <div className="job-card" key={job.id}>
+                  <h3>{job.title}</h3>
+                  <h4>{job.company}</h4>
+                  <p>📍 {job.location}</p>
+                  <p>{job.description}</p>
+
+                  <p>
+                    <strong>Salary:</strong>{" "}
+                    {job.salary || "Not specified"}
+                  </p>
+
+                  <button onClick={() => handleApply(job.id)}>
+                    Apply Now
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer id="about">
+            <p>© 2026 JobPortal. All rights reserved.</p>
+          </footer>
+        </>
+      )}
+
+      {/* LOGIN AND REGISTER SCREEN ONLY */}
       {showAuth && (
         <section className="auth-section">
           <div className="auth-container">
@@ -427,13 +590,13 @@ function App() {
               className="close-button"
               onClick={() => setShowAuth(false)}
             >
-              Close
+              Back to Home
             </button>
           </div>
         </section>
       )}
 
-      {/* Employer Job Posting */}
+      {/* EMPLOYER JOB POSTING SCREEN */}
       {showJobForm && user?.role === "employer" && (
         <section className="auth-section">
           <div className="auth-container">
@@ -509,161 +672,6 @@ function App() {
         </section>
       )}
 
-      {/* Employer Dashboard */}
-      {user?.role === "employer" && token && (
-        <section id="employer-dashboard" className="jobs-section">
-          <h2>Employer Dashboard - Applications</h2>
-
-          <button
-            onClick={fetchApplications}
-            disabled={applicationLoading}
-          >
-            {applicationLoading ? "Refreshing..." : "Refresh Applications"}
-          </button>
-
-          {applicationError && (
-            <p className="error">{applicationError}</p>
-          )}
-
-          {applicationLoading && <p>Loading applications...</p>}
-
-          {!applicationLoading &&
-            !applicationError &&
-            applications.length === 0 && (
-              <p>No applications received yet.</p>
-            )}
-
-          <div className="job-list">
-            {applications.map((application) => (
-              <div className="job-card" key={application.id}>
-                <h3>{application.title}</h3>
-                <h4>{application.company}</h4>
-
-                <p>
-                  <strong>Applicant:</strong>{" "}
-                  {application.applicant_name}
-                </p>
-
-                <p>
-                  <strong>Email:</strong>{" "}
-                  {application.applicant_email}
-                </p>
-
-                <p>
-                  <strong>Application Date:</strong>{" "}
-                  {application.applied_at
-                    ? new Date(application.applied_at).toLocaleDateString()
-                    : "Not available"}
-                </p>
-
-                <p><strong>Resume Details:</strong></p>
-                <p>{application.resume || "No resume details provided."}</p>
-
-                <p>
-                  <strong>Current Status:</strong>{" "}
-                  {application.status}
-                </p>
-
-                <label>
-                  <strong>Update Application Status:</strong>
-                </label>
-
-                <select
-                  value={application.status}
-                  disabled={updatingApplication === application.id}
-                  onChange={(e) =>
-                    handleStatusUpdate(application.id, e.target.value)
-                  }
-                >
-                  <option value="Pending">Pending</option>
-                  <option value="Reviewed">Reviewed</option>
-                  <option value="Shortlisted">Shortlisted</option>
-                  <option value="Rejected">Rejected</option>
-                  <option value="Accepted">Accepted</option>
-                </select>
-
-                {updatingApplication === application.id && (
-                  <p>Updating status...</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Job Seeker Applications */}
-      {user?.role === "jobseeker" && token && (
-        <section className="jobs-section">
-          <h2>My Applications</h2>
-
-          <button onClick={fetchApplications}>
-            Refresh My Applications
-          </button>
-
-          {applicationLoading && <p>Loading your applications...</p>}
-
-          {!applicationLoading && applications.length === 0 && (
-            <p>You have not applied for any jobs yet.</p>
-          )}
-
-          <div className="job-list">
-            {applications.map((application) => (
-              <div className="job-card" key={application.id}>
-                <h3>{application.title}</h3>
-                <h4>{application.company}</h4>
-
-                <p>
-                  <strong>Status:</strong> {application.status}
-                </p>
-
-                <p>
-                  <strong>Applied On:</strong>{" "}
-                  {application.applied_at
-                    ? new Date(application.applied_at).toLocaleDateString()
-                    : "Not available"}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Job Listings */}
-      <section id="jobs" className="jobs-section">
-        <h2>Latest Job Openings</h2>
-
-        {loading && <p>Loading jobs...</p>}
-        {error && <p className="error">{error}</p>}
-
-        {!loading && !error && jobs.length === 0 && (
-          <p>No jobs found. Please try another search.</p>
-        )}
-
-        <div className="job-list">
-          {jobs.map((job) => (
-            <div className="job-card" key={job.id}>
-              <h3>{job.title}</h3>
-              <h4>{job.company}</h4>
-              <p>📍 {job.location}</p>
-              <p>{job.description}</p>
-
-              <p>
-                <strong>Salary:</strong>{" "}
-                {job.salary || "Not specified"}
-              </p>
-
-              <button onClick={() => handleApply(job.id)}>
-                Apply Now
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer id="about">
-        <p>© 2026 JobPortal. All rights reserved.</p>
-      </footer>
     </div>
   );
 }
