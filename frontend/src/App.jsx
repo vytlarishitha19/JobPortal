@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import API from "./api";
 import "./App.css";
@@ -39,7 +38,6 @@ function App() {
     salary: "",
   });
 
-  // Employer dashboard states
   const [applications, setApplications] = useState([]);
   const [applicationLoading, setApplicationLoading] = useState(false);
   const [applicationError, setApplicationError] = useState("");
@@ -68,7 +66,7 @@ function App() {
     fetchJobs();
   }, []);
 
-  // Fetch applications for logged-in user
+  // Fetch applications
   const fetchApplications = async () => {
     if (!token || !user) return;
 
@@ -93,7 +91,6 @@ function App() {
     }
   };
 
-  // Load applications when user logs in or changes
   useEffect(() => {
     if (token && user) {
       fetchApplications();
@@ -136,15 +133,10 @@ function App() {
       });
 
       const receivedToken = response.data.token;
-
-      if (!receivedToken) {
-        throw new Error("Login response did not contain a token.");
-      }
-
       const loggedInUser = response.data.user;
 
-      if (!loggedInUser) {
-        throw new Error("User information was not returned by the server.");
+      if (!receivedToken || !loggedInUser) {
+        throw new Error("Invalid login response from server.");
       }
 
       localStorage.setItem("token", receivedToken);
@@ -162,7 +154,6 @@ function App() {
       });
 
       alert("Login successful!");
-
     } catch (err) {
       alert(
         err.response?.data?.error ||
@@ -186,7 +177,7 @@ function App() {
     alert("Logged out successfully.");
   };
 
-  // Employer adds a job
+  // Add job
   const handleAddJob = async (e) => {
     e.preventDefault();
 
@@ -211,7 +202,6 @@ function App() {
       });
 
       fetchJobs();
-
     } catch (err) {
       alert(
         err.response?.data?.error ||
@@ -220,7 +210,7 @@ function App() {
     }
   };
 
-  // Job seeker applies for a job
+  // Apply for job
   const handleApply = async (jobId) => {
     if (!token) {
       alert("Please login before applying for a job.");
@@ -250,7 +240,7 @@ function App() {
         "/applications",
         {
           job_id: jobId,
-          resume: resume,
+          resume,
         },
         {
           headers: {
@@ -259,8 +249,8 @@ function App() {
         }
       );
 
-      alert(response.data.message);
-
+      alert(response.data.message || "Application submitted successfully!");
+      fetchApplications();
     } catch (err) {
       alert(
         err.response?.data?.error ||
@@ -269,7 +259,7 @@ function App() {
     }
   };
 
-  // Employer updates application status
+  // Update application status
   const handleStatusUpdate = async (applicationId, status) => {
     try {
       setUpdatingApplication(applicationId);
@@ -287,7 +277,6 @@ function App() {
       alert(response.data.message || "Application status updated.");
 
       await fetchApplications();
-
     } catch (err) {
       alert(
         err.response?.data?.error ||
@@ -317,24 +306,23 @@ function App() {
 
           {token ? (
             <>
-              <span>
-                Welcome, {user?.name || user?.email}
-              </span>
+              <span>Welcome, {user?.name || user?.email}</span>
 
               {user?.role === "employer" && (
-                <button
-                  onClick={() => setShowJobForm(!showJobForm)}
-                >
+                <button onClick={() => setShowJobForm(!showJobForm)}>
                   Post a Job
                 </button>
               )}
 
-              <button onClick={handleLogout}>
-                Logout
-              </button>
+              <button onClick={handleLogout}>Logout</button>
             </>
           ) : (
-            <button onClick={() => setShowAuth(true)}>
+            <button
+              onClick={() => {
+                setIsLogin(true);
+                setShowAuth(true);
+              }}
+            >
               Login / Register
             </button>
           )}
@@ -345,14 +333,9 @@ function App() {
       <section className="hero-section">
         <h1>Find Your Dream Job</h1>
 
-        <p>
-          Discover opportunities and build your future.
-        </p>
+        <p>Discover opportunities and build your future.</p>
 
-        <form
-          className="search-form"
-          onSubmit={handleSearch}
-        >
+        <form className="search-form" onSubmit={handleSearch}>
           <input
             type="text"
             placeholder="Job title or keyword"
@@ -367,206 +350,168 @@ function App() {
             onChange={(e) => setLocation(e.target.value)}
           />
 
-          <button type="submit">
-            Search Jobs
-          </button>
+          <button type="submit">Search Jobs</button>
         </form>
       </section>
 
       {/* Login and Registration */}
       {showAuth && (
         <section className="auth-section">
-          <h2>
-            {isLogin ? "Login" : "Create Account"}
-          </h2>
+          <div className="auth-container">
+            <h2>{isLogin ? "Login to Your Account" : "Create Account"}</h2>
 
-          <form onSubmit={handleAuth}>
+            <form className="auth-form" onSubmit={handleAuth}>
+              {!isLogin && (
+                <>
+                  <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={form.name}
+                    onChange={(e) =>
+                      setForm({ ...form, name: e.target.value })
+                    }
+                    required
+                  />
 
-            {!isLogin && (
-              <>
-                <input
-                  type="text"
-                  placeholder="Full Name"
-                  value={form.name}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      name: e.target.value,
-                    })
-                  }
-                  required
-                />
+                  <select
+                    value={form.role}
+                    onChange={(e) =>
+                      setForm({ ...form, role: e.target.value })
+                    }
+                  >
+                    <option value="jobseeker">Job Seeker</option>
+                    <option value="employer">Employer</option>
+                  </select>
+                </>
+              )}
 
-                <select
-                  value={form.role}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      role: e.target.value,
-                    })
-                  }
-                >
-                  <option value="jobseeker">
-                    Job Seeker
-                  </option>
+              <input
+                type="email"
+                placeholder="Email Address"
+                value={form.email}
+                onChange={(e) =>
+                  setForm({ ...form, email: e.target.value })
+                }
+                required
+              />
 
-                  <option value="employer">
-                    Employer
-                  </option>
-                </select>
-              </>
-            )}
+              <input
+                type="password"
+                placeholder="Password"
+                value={form.password}
+                onChange={(e) =>
+                  setForm({ ...form, password: e.target.value })
+                }
+                required
+              />
 
-            <input
-              type="email"
-              placeholder="Email Address"
-              value={form.email}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  email: e.target.value,
-                })
-              }
-              required
-            />
+              <button type="submit">
+                {isLogin ? "Login" : "Register"}
+              </button>
+            </form>
 
-            <input
-              type="password"
-              placeholder="Password"
-              value={form.password}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  password: e.target.value,
-                })
-              }
-              required
-            />
+            <p className="auth-switch">
+              {isLogin
+                ? "Don't have an account?"
+                : "Already registered?"}
 
-            <button type="submit">
-              {isLogin ? "Login" : "Register"}
-            </button>
-
-          </form>
-
-          <p>
-            {isLogin
-              ? "Don't have an account?"
-              : "Already registered?"}
+              <button
+                type="button"
+                onClick={() => setIsLogin(!isLogin)}
+              >
+                {isLogin ? "Register" : "Login"}
+              </button>
+            </p>
 
             <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              className="close-button"
+              onClick={() => setShowAuth(false)}
             >
-              {isLogin ? "Register" : "Login"}
+              Close
             </button>
-          </p>
-
-          <button onClick={() => setShowAuth(false)}>
-            Close
-          </button>
+          </div>
         </section>
       )}
 
       {/* Employer Job Posting */}
       {showJobForm && user?.role === "employer" && (
         <section className="auth-section">
-          <h2>Post a New Job</h2>
+          <div className="auth-container">
+            <h2>Post a New Job</h2>
 
-          <form onSubmit={handleAddJob}>
+            <form className="auth-form" onSubmit={handleAddJob}>
+              <input
+                placeholder="Job Title"
+                value={jobForm.title}
+                onChange={(e) =>
+                  setJobForm({ ...jobForm, title: e.target.value })
+                }
+                required
+              />
 
-            <input
-              placeholder="Job Title"
-              value={jobForm.title}
-              onChange={(e) =>
-                setJobForm({
-                  ...jobForm,
-                  title: e.target.value,
-                })
-              }
-              required
-            />
+              <input
+                placeholder="Company Name"
+                value={jobForm.company}
+                onChange={(e) =>
+                  setJobForm({ ...jobForm, company: e.target.value })
+                }
+                required
+              />
 
-            <input
-              placeholder="Company Name"
-              value={jobForm.company}
-              onChange={(e) =>
-                setJobForm({
-                  ...jobForm,
-                  company: e.target.value,
-                })
-              }
-              required
-            />
+              <input
+                placeholder="Location"
+                value={jobForm.location}
+                onChange={(e) =>
+                  setJobForm({ ...jobForm, location: e.target.value })
+                }
+                required
+              />
 
-            <input
-              placeholder="Location"
-              value={jobForm.location}
-              onChange={(e) =>
-                setJobForm({
-                  ...jobForm,
-                  location: e.target.value,
-                })
-              }
-              required
-            />
+              <textarea
+                placeholder="Job Description"
+                value={jobForm.description}
+                onChange={(e) =>
+                  setJobForm({ ...jobForm, description: e.target.value })
+                }
+                required
+              />
 
-            <textarea
-              placeholder="Job Description"
-              value={jobForm.description}
-              onChange={(e) =>
-                setJobForm({
-                  ...jobForm,
-                  description: e.target.value,
-                })
-              }
-              required
-            />
+              <select
+                value={jobForm.job_type}
+                onChange={(e) =>
+                  setJobForm({ ...jobForm, job_type: e.target.value })
+                }
+              >
+                <option>Full Time</option>
+                <option>Part Time</option>
+                <option>Internship</option>
+                <option>Contract</option>
+              </select>
 
-            <select
-              value={jobForm.job_type}
-              onChange={(e) =>
-                setJobForm({
-                  ...jobForm,
-                  job_type: e.target.value,
-                })
-              }
+              <input
+                placeholder="Salary"
+                value={jobForm.salary}
+                onChange={(e) =>
+                  setJobForm({ ...jobForm, salary: e.target.value })
+                }
+              />
+
+              <button type="submit">Publish Job</button>
+            </form>
+
+            <button
+              className="close-button"
+              onClick={() => setShowJobForm(false)}
             >
-              <option>Full Time</option>
-              <option>Part Time</option>
-              <option>Internship</option>
-              <option>Contract</option>
-            </select>
-
-            <input
-              placeholder="Salary"
-              value={jobForm.salary}
-              onChange={(e) =>
-                setJobForm({
-                  ...jobForm,
-                  salary: e.target.value,
-                })
-              }
-            />
-
-            <button type="submit">
-              Publish Job
+              Cancel
             </button>
-
-          </form>
-
-          <button onClick={() => setShowJobForm(false)}>
-            Cancel
-          </button>
+          </div>
         </section>
       )}
 
       {/* Employer Dashboard */}
       {user?.role === "employer" && token && (
-        <section
-          id="employer-dashboard"
-          className="jobs-section"
-        >
+        <section id="employer-dashboard" className="jobs-section">
           <h2>Employer Dashboard - Applications</h2>
 
           <button
@@ -580,9 +525,7 @@ function App() {
             <p className="error">{applicationError}</p>
           )}
 
-          {applicationLoading && (
-            <p>Loading applications...</p>
-          )}
+          {applicationLoading && <p>Loading applications...</p>}
 
           {!applicationLoading &&
             !applicationError &&
@@ -592,12 +535,8 @@ function App() {
 
           <div className="job-list">
             {applications.map((application) => (
-              <div
-                className="job-card"
-                key={application.id}
-              >
+              <div className="job-card" key={application.id}>
                 <h3>{application.title}</h3>
-
                 <h4>{application.company}</h4>
 
                 <p>
@@ -617,13 +556,8 @@ function App() {
                     : "Not available"}
                 </p>
 
-                <p>
-                  <strong>Resume Details:</strong>
-                </p>
-
-                <p>
-                  {application.resume || "No resume details provided."}
-                </p>
+                <p><strong>Resume Details:</strong></p>
+                <p>{application.resume || "No resume details provided."}</p>
 
                 <p>
                   <strong>Current Status:</strong>{" "}
@@ -638,10 +572,7 @@ function App() {
                   value={application.status}
                   disabled={updatingApplication === application.id}
                   onChange={(e) =>
-                    handleStatusUpdate(
-                      application.id,
-                      e.target.value
-                    )
+                    handleStatusUpdate(application.id, e.target.value)
                   }
                 >
                   <option value="Pending">Pending</option>
@@ -669,9 +600,7 @@ function App() {
             Refresh My Applications
           </button>
 
-          {applicationLoading && (
-            <p>Loading your applications...</p>
-          )}
+          {applicationLoading && <p>Loading your applications...</p>}
 
           {!applicationLoading && applications.length === 0 && (
             <p>You have not applied for any jobs yet.</p>
@@ -679,12 +608,8 @@ function App() {
 
           <div className="job-list">
             {applications.map((application) => (
-              <div
-                className="job-card"
-                key={application.id}
-              >
+              <div className="job-card" key={application.id}>
                 <h3>{application.title}</h3>
-
                 <h4>{application.company}</h4>
 
                 <p>
@@ -708,10 +633,7 @@ function App() {
         <h2>Latest Job Openings</h2>
 
         {loading && <p>Loading jobs...</p>}
-
-        {error && (
-          <p className="error">{error}</p>
-        )}
+        {error && <p className="error">{error}</p>}
 
         {!loading && !error && jobs.length === 0 && (
           <p>No jobs found. Please try another search.</p>
@@ -721,11 +643,8 @@ function App() {
           {jobs.map((job) => (
             <div className="job-card" key={job.id}>
               <h3>{job.title}</h3>
-
               <h4>{job.company}</h4>
-
               <p>📍 {job.location}</p>
-
               <p>{job.description}</p>
 
               <p>
@@ -743,11 +662,8 @@ function App() {
 
       {/* Footer */}
       <footer id="about">
-        <p>
-          © 2026 JobPortal. All rights reserved.
-        </p>
+        <p>© 2026 JobPortal. All rights reserved.</p>
       </footer>
-
     </div>
   );
 }

@@ -17,6 +17,8 @@ body {
   padding: 20px 8%;
   background: #142850;
   color: white;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 
 .navbar h2 {
@@ -25,7 +27,9 @@ body {
 
 .navbar nav {
   display: flex;
-  gap: 25px;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
 }
 
 .navbar a {
@@ -82,6 +86,11 @@ button:hover {
   background: #0096c7;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .jobs-section {
   padding: 50px 8%;
 }
@@ -95,6 +104,7 @@ button:hover {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 25px;
+  margin-top: 25px;
 }
 
 .job-card {
@@ -102,6 +112,7 @@ button:hover {
   padding: 25px;
   border-radius: 10px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  overflow-wrap: anywhere;
 }
 
 .job-card h3 {
@@ -123,6 +134,14 @@ button:hover {
   margin-top: 10px;
 }
 
+.job-card select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
 .error {
   color: red;
   margin-bottom: 20px;
@@ -135,17 +154,101 @@ footer {
   padding: 25px;
 }
 
+/* Login and Registration Section */
+
+.auth-section {
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.auth-container h2 {
+  color: #142850;
+  margin-bottom: 25px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.auth-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.auth-form button {
+  width: 100%;
+}
+
+.auth-switch {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.close-button {
+  margin-top: 15px;
+  width: 100%;
+}
+
 @media (max-width: 600px) {
   .navbar {
     flex-direction: column;
     gap: 15px;
   }
 
+  .navbar nav {
+    justify-content: center;
+  }
+
   .hero-section h1 {
     font-size: 30px;
   }
 
+  .search-form {
+    flex-direction: column;
+    align-items: center;
+  }
+
   .search-form input {
     width: 100%;
+    max-width: 350px;
+  }
+
+  .auth-container {
+    padding: 22px;
+  }
+
+  .jobs-section {
+    padding: 35px 5%;
   }
 }
